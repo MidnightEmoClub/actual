@@ -6,8 +6,6 @@
 // `is_parent = 0`), so a note on the parent has to be visible from the
 // children. These tests drive the same path the UI does: conditions ->
 // `conditionsToAQL` -> aqlQuery.
-import { setClock } from '@actual-app/crdt';
-
 import { aqlQuery } from '#server/aql';
 import * as db from '#server/db';
 import { batchMessages, setSyncingMode } from '#server/sync';
@@ -16,7 +14,9 @@ import { q } from '#shared/query';
 
 beforeEach(global.emptyDatabase());
 
-async function insertAll(transactions) {
+async function insertAll(
+  transactions: Parameters<typeof db.insertTransaction>[0][],
+) {
   await db.insertAccount({ id: 'acc', name: 'test' });
   return batchMessages(async () => {
     for (const trans of transactions) {
@@ -25,7 +25,10 @@ async function insertAll(transactions) {
   });
 }
 
-async function sumFor(conditions, splits: 'grouped' | 'inline' = 'grouped') {
+async function sumFor(
+  conditions: Parameters<typeof conditionsToAQL>[0],
+  splits: 'grouped' | 'inline' = 'grouped',
+) {
   const { filters, errors } = conditionsToAQL(conditions);
   expect(errors).toEqual([]);
 
@@ -41,7 +44,6 @@ async function sumFor(conditions, splits: 'grouped' | 'inline' = 'grouped') {
 
 describe('a split child matches its parent note', () => {
   beforeEach(async () => {
-    setClock(null);
     setSyncingMode('import');
     await insertAll([
       // $50 normal transaction, tagged
@@ -152,5 +154,56 @@ describe('a split child matches its parent note', () => {
     expect(await sumFor([{ field: 'notes', op: 'is', value: 'mine' }])).toBe(
       -4073,
     );
+  });
+});
+
+// The shape where the two candidate rules disagree (#5640): a child repeats
+// the tag that is already on its parent. Inheritance counts the whole split;
+// "any child matches, so only children count" would drop the untagged line.
+describe('a child that repeats the parent tag', () => {
+  beforeEach(async () => {
+    setSyncingMode('import');
+    await insertAll([
+      {
+        id: 'p3',
+        date: '2026-02-01',
+        account: 'acc',
+        amount: -33333,
+        notes: '#trip',
+        is_parent: true,
+      },
+      {
+        id: 'c5',
+        date: '2026-02-01',
+        account: 'acc',
+        amount: -22222,
+        notes: '#trip',
+        parent_id: 'p3',
+        is_child: true,
+      },
+      {
+        id: 'c6',
+        date: '2026-02-01',
+        account: 'acc',
+        amount: -11111,
+        parent_id: 'p3',
+        is_child: true,
+      },
+      // An unrelated transaction with the same tag, so the total is not just
+      // the split.
+      {
+        id: 'n2',
+        date: '2026-02-01',
+        account: 'acc',
+        amount: -5000,
+        notes: '#trip',
+      },
+    ]);
+  });
+
+  test('the split still counts in full (333.33, not 222.22)', async () => {
+    expect(
+      await sumFor([{ field: 'notes', op: 'hasTags', value: '#trip' }]),
+    ).toBe(-38333);
   });
 });
