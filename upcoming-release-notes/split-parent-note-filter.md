@@ -3,4 +3,4 @@ category: Bugfix
 authors: [MidnightEmoClub]
 ---
 
-Fix note and tag filters so a split's parent note applies to the split's lines, fixing the filtered balance and custom report totals for tagged splits.
+Make notes on a split parent visible to its lines when filtering, so filtered balances and custom report totals include splits tagged on the parent.
