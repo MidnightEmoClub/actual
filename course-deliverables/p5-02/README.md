@@ -11,10 +11,10 @@ pipeline byte-for-byte: `conditionsToAQL` → the `makeQuery` aggregation shape
 (`fetchSpreadsheetQueryData` → debts `< 0`, month interval, groupBy +
 `$sum`) → `aqlQuery`.
 
-| Run | Command | Result |
-|---|---|---|
+| Run            | Command                                                                                             | Result                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | base `2add1b4` | `yarn workspace @actual-app/core run vitest --run src/server/transactions/p502-report-path.test.ts` | `hasTags` → **−5000**, `contains` → **−5000** (the reported $50); child-only tag → −3000 |
-| branch | same + `split-parent-note-filter.test.ts` | **−105000** ($1,050) for both ops; child-only tag → −3000; 11/11 pass |
+| branch         | same + `split-parent-note-filter.test.ts`                                                           | **−105000** ($1,050) for both ops; child-only tag → −3000; 11/11 pass                    |
 
 Logs: `../P5-repro-5640-report-base.log`, `../P5-repro-5640-report-branch.log`.
 
@@ -24,7 +24,7 @@ Logs: `../P5-repro-5640-report-base.log`, `../P5-repro-5640-report-branch.log`.
 - [x] Re-run against P5-01's branch — `$1,050` confirmed
 - [x] Split tagged only on a child still reports just that child (−3000 both)
 - [x] No VRT snapshot changes — the PR diff contains zero `*-snapshots`/png
-  files; the new e2e spec makes no screenshot assertions
+      files; the new e2e spec makes no screenshot assertions
 - [x] P5-01 covers reports — confirmed, does not reopen a separate PR
 
 ## Proof captures (for the upstream PR's Proof section)

@@ -63,9 +63,7 @@ page.setDefaultTimeout(60000);
 
 try {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page
-    .getByRole('button', { name: 'Try the demo', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Try the demo', exact: true }).click();
 
   // Demo file loaded: go to Ally Savings like the e2e spec does.
   await page

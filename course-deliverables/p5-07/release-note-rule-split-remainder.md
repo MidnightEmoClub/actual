@@ -4,7 +4,9 @@ PR #10's checklist claims "Release notes added" but no file exists under
 upcoming-release-notes/. Add this file to that branch as
 upcoming-release-notes/rule-split-remainder-sign.md.
 -->
+
 ---
+
 category: Bugfix
 authors: [amtrtt27]
 ---
