@@ -45,7 +45,7 @@ permissions:
 
 jobs:
   publish-mac-app-store:
-    runs-on: depot-macos-latest
+    runs-on: macos-latest
     environment: release
     # Includes up to 45 minutes waiting for Apple to process the build.
     timeout-minutes: 90

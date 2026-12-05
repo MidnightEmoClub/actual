@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   build-android-release:
-    runs-on: depot-macos-latest
+    runs-on: macos-latest
     environment: release
     timeout-minutes: 60
     env:
