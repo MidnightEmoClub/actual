@@ -11,7 +11,12 @@
   "workspaces": {
     ".": {
       "entry": ["bin/*.mts"],
-      "ignore": ["lage.config.js", ".claude/**", ".agents/**"],
+      "ignore": [
+        "lage.config.js",
+        ".claude/**",
+        ".agents/**",
+        "course-deliverables/**",
+      ],
     },
     "packages/api": {
       "entry": ["index.browser.ts", "browser-worker.ts", "e2e/**/*.{ts,mjs}"],
